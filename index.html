@@ -2096,12 +2096,156 @@
       0% { opacity: 0; transform: translateY(16px) scale(0.88); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
+
+    #nye-pv-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10010;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(44, 30, 23, 0.48);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      cursor: default;
+    }
+
+    #nye-pv-modal.open {
+      display: flex;
+    }
+
+    .nye-pv-card {
+      width: 100%;
+      max-width: 340px;
+      padding: 24px 22px 20px;
+      border-radius: 20px;
+      background: var(--paper);
+      border: 1px solid rgba(154, 118, 96, 0.22);
+      box-shadow: var(--shadow-float);
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .nye-pv-card.nye-shake {
+      animation: nyeShake 0.34s ease;
+    }
+
+    .nye-pv-title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--coral);
+    }
+
+    .nye-pv-desc {
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+
+    .nye-pv-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(154, 118, 96, 0.32);
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      text-align: center;
+      letter-spacing: 0.06em;
+      outline: none;
+      margin-bottom: 8px;
+    }
+
+    .nye-pv-input:focus {
+      border-color: var(--coral);
+    }
+
+    .nye-pv-err {
+      min-height: 1.25em;
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--coral-deep);
+      margin-bottom: 10px;
+    }
+
+    .nye-pv-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .nye-pv-btn {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(154, 118, 96, 0.28);
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nye-pv-btn.primary {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: #fffdf9;
+    }
+
+    .nye-pv-chip {
+      position: fixed;
+      left: 12px;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 9998;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(207, 95, 84, 0.35);
+      background: rgba(255, 253, 249, 0.88);
+      color: var(--coral-deep);
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      box-shadow: 0 8px 22px rgba(79, 44, 26, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      cursor: pointer;
+      opacity: 0.82;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .nye-pv-chip:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    @keyframes nyeShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
   </style>
   <script>
     (function () {
       var target = Date.parse('2027-01-01T00:00:00+05:30');
+      var PV_HASH = 'b7297a8657c5e251fde8bb7fc27be9e049d7895f557c99777d048e59ad96b040';
+      var PV_KEY = '__nye_pv_ok';
+      var previewOk = false;
+      try { previewOk = sessionStorage.getItem(PV_KEY) === PV_HASH; } catch (_) {}
       window.__nyeGateTarget = target;
-      window.__nyeGateLocked = Date.now() < target;
+      window.__nyePvHash = PV_HASH;
+      window.__nyePvKey = PV_KEY;
+      window.__nyePreviewMode = previewOk;
+      window.__nyeGateLocked = !previewOk && Date.now() < target;
       if (window.__nyeGateLocked) {
         document.documentElement.classList.add('nye-gate-locked');
       }
@@ -2160,8 +2304,36 @@
     (function () {
       var gate = document.getElementById('nye-gate');
       if (!gate) return;
+      var PV_HASH = window.__nyePvHash || '';
+      var PV_KEY = window.__nyePvKey || '__nye_pv_ok';
+
+      function mountPreviewChip() {
+        if (document.getElementById('nye-pv-chip')) return;
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.id = 'nye-pv-chip';
+        chip.className = 'nye-pv-chip';
+        chip.setAttribute('aria-label', 'Lock preview and return to countdown');
+        chip.textContent = 'Preview \u2022 Lock';
+        chip.addEventListener('click', function () {
+          try { sessionStorage.removeItem(PV_KEY); } catch (_) {}
+          if (location.hash) {
+            try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+          }
+          location.reload();
+        });
+        document.body.appendChild(chip);
+      }
+
       if (!window.__nyeGateLocked) {
         gate.remove();
+        if (window.__nyePreviewMode && Date.now() < (window.__nyeGateTarget || 0)) {
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', mountPreviewChip);
+          } else {
+            mountPreviewChip();
+          }
+        }
         return;
       }
 
@@ -2310,6 +2482,7 @@
 
       gate.addEventListener('pointerdown', function (e) {
         if (unlocked) return;
+        if (e.target && e.target.closest && (e.target.closest('#nye-pv-modal') || e.target.closest('.nye-gate-bow'))) return;
         popConfetti(e.clientX, e.clientY, 18);
         if (Date.now() < target - 10000) {
           elHint.textContent = quips[quipIdx % quips.length];
@@ -2409,6 +2582,136 @@
       }
       document.addEventListener('visibilitychange', onVisChange);
       tick();
+
+      // Private preview unlock (SHA-256 verified; supports #<key> or 5 rapid taps on the bow)
+      function sha256Hex(str) {
+        if (!(window.crypto && window.crypto.subtle && window.TextEncoder)) {
+          return Promise.reject(new Error('no-subtle'));
+        }
+        return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function (buf) {
+          return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+            return ('0' + b.toString(16)).slice(-2);
+          }).join('');
+        });
+      }
+
+      function previewUnlock() {
+        if (unlocked) return;
+        unlocked = true;
+        clearTimeout(timerHandle);
+        clearTimeout(hintResetTimer);
+        window.__nyePreviewMode = true;
+        window.__nyeGateLocked = false;
+        try { sessionStorage.setItem(PV_KEY, PV_HASH); } catch (_) {}
+        if (location.hash) {
+          try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+        }
+        setUnderlyingInert(false);
+        document.documentElement.classList.remove('nye-gate-locked');
+        cancelAnimationFrame(rafId);
+        window.removeEventListener('resize', resizeGateCanvas);
+        document.removeEventListener('visibilitychange', onVisChange);
+        if (gate.parentNode) gate.parentNode.removeChild(gate);
+        window.dispatchEvent(new Event('resize'));
+        if (typeof window.__nyeOnUnlock === 'function') {
+          window.__nyeOnUnlock();
+        }
+        if (Date.now() < target) mountPreviewChip();
+      }
+
+      function openPreviewModal() {
+        if (unlocked) return;
+        var modal = document.getElementById('nye-pv-modal');
+        if (!modal) {
+          modal = document.createElement('div');
+          modal.id = 'nye-pv-modal';
+          modal.setAttribute('role', 'dialog');
+          modal.setAttribute('aria-modal', 'true');
+          modal.setAttribute('aria-label', 'Private Preview Access');
+          modal.innerHTML =
+            '<form class="nye-pv-card" id="nye-pv-form" novalidate>' +
+              '<h3 class="nye-pv-title">Private Preview</h3>' +
+              '<p class="nye-pv-desc">Enter your preview key to open early.</p>' +
+              '<input type="password" id="nye-pv-input" class="nye-pv-input" placeholder="Preview key" autocomplete="off" autocapitalize="none" spellcheck="false" />' +
+              '<div id="nye-pv-err" class="nye-pv-err" role="alert"></div>' +
+              '<div class="nye-pv-actions">' +
+                '<button type="button" class="nye-pv-btn" id="nye-pv-cancel">Cancel</button>' +
+                '<button type="submit" class="nye-pv-btn primary">Unlock</button>' +
+              '</div>' +
+            '</form>';
+          gate.appendChild(modal);
+
+          var form = document.getElementById('nye-pv-form');
+          var input = document.getElementById('nye-pv-input');
+          var errEl = document.getElementById('nye-pv-err');
+          var cancelBtn = document.getElementById('nye-pv-cancel');
+
+          function closeModal() {
+            modal.classList.remove('open');
+            errEl.textContent = '';
+            input.value = '';
+          }
+
+          cancelBtn.addEventListener('click', closeModal);
+          modal.addEventListener('click', function (ev) {
+            if (ev.target === modal) closeModal();
+          });
+          modal.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape') closeModal();
+          });
+          form.addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            var val = (input.value || '').trim().toLowerCase();
+            if (!val) return;
+            sha256Hex(val).then(function (digest) {
+              if (digest === PV_HASH) {
+                closeModal();
+                previewUnlock();
+              } else {
+                errEl.textContent = 'Invalid key';
+                form.classList.remove('nye-shake');
+                void form.offsetWidth;
+                form.classList.add('nye-shake');
+                input.value = '';
+                input.focus();
+              }
+            }).catch(function () {
+              errEl.textContent = 'Open via HTTPS or localhost to unlock.';
+            });
+          });
+        }
+        modal.classList.add('open');
+        setTimeout(function () {
+          var inp = document.getElementById('nye-pv-input');
+          if (inp) inp.focus();
+        }, 40);
+      }
+
+      var bowEl = gate.querySelector('.nye-gate-bow');
+      if (bowEl) {
+        var tapCount = 0;
+        var tapTimer = null;
+        bowEl.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          tapCount++;
+          clearTimeout(tapTimer);
+          tapTimer = setTimeout(function () { tapCount = 0; }, 2200);
+          if (tapCount >= 5) {
+            tapCount = 0;
+            openPreviewModal();
+          }
+        });
+      }
+
+      if (location.hash && location.hash.length > 2) {
+        var rawHash = '';
+        try { rawHash = decodeURIComponent(location.hash.slice(1)).trim().toLowerCase(); } catch (_) {}
+        if (rawHash) {
+          sha256Hex(rawHash).then(function (digest) {
+            if (digest === PV_HASH) previewUnlock();
+          }).catch(function () {});
+        }
+      }
     })();
   </script>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
