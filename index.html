@@ -1789,9 +1789,628 @@
         transition-duration: 0.01ms !important;
       }
     }
+
+    /* ============ MIDNIGHT COUNTDOWN GATE (1 JAN 2027 • 12:00 AM IST) ============ */
+    #nye-gate {
+      display: none;
+    }
+
+    html.nye-gate-locked,
+    html.nye-gate-locked body {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+      height: 100dvh;
+    }
+
+    html.nye-gate-locked .top-bar,
+    html.nye-gate-locked main,
+    html.nye-gate-locked #fx-canvas {
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    html.nye-gate-locked #nye-gate,
+    #nye-gate.nye-gate-leaving {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(20px, 5vw, 48px);
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(circle at 14% 12%, rgba(242, 190, 152, 0.44), transparent 46%),
+        radial-gradient(circle at 86% 84%, rgba(249, 219, 214, 0.6), transparent 48%),
+        radial-gradient(circle at 76% 14%, rgba(246, 220, 155, 0.34), transparent 38%);
+      color: var(--ink);
+      overflow: hidden;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.85s var(--ease-spring), transform 0.85s var(--ease-spring);
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    #nye-gate.nye-gate-leaving {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    #nye-gate::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='1'/%3E%3C/svg%3E");
+    }
+
+    #nye-gate-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .nye-gate-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 560px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .nye-gate-bow {
+      width: 78px;
+      height: 36px;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 8px 16px rgba(171, 69, 59, 0.2));
+      transition: transform 0.5s var(--ease-pop);
+    }
+
+    #nye-gate.nye-final-ten .nye-gate-bow {
+      animation: nyeBowBounce 1s ease-in-out infinite;
+    }
+
+    .nye-gate-kicker {
+      font-family: var(--font-hand);
+      font-size: clamp(1.38rem, 4.4vw, 1.8rem);
+      font-weight: 700;
+      color: var(--coral-deep);
+      margin-bottom: 6px;
+      transform: rotate(-1.5deg);
+    }
+
+    .nye-gate-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.05rem, 6.6vw, 3.3rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .nye-gate-title em {
+      font-style: italic;
+      color: var(--coral);
+    }
+
+    .nye-gate-sub {
+      font-family: var(--font-body);
+      font-size: clamp(0.92rem, 2.7vw, 1.02rem);
+      line-height: 1.62;
+      color: var(--ink-muted);
+      max-width: 41ch;
+      text-wrap: balance;
+      margin-bottom: clamp(26px, 5vw, 36px);
+    }
+
+    .nye-timer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 2.4vw, 16px);
+      width: 100%;
+      margin-bottom: 24px;
+      transition: opacity 0.45s var(--ease-spring), transform 0.55s var(--ease-spring);
+    }
+
+    .nye-unit {
+      flex: 0 1 116px;
+      min-width: clamp(68px, 21vw, 96px);
+      padding: clamp(20px, 4vw, 26px) clamp(8px, 2vw, 14px) clamp(12px, 2.8vw, 16px);
+      border-radius: 14px;
+      background: var(--paper);
+      box-shadow: var(--shadow-polaroid);
+      border: 1px solid rgba(154, 118, 96, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.35s var(--ease-pop), border-color 0.3s ease;
+    }
+
+    .nye-unit::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-3deg);
+      width: 42px;
+      height: 14px;
+      border-radius: 2px;
+      background: rgba(242, 190, 152, 0.72);
+      box-shadow: 0 2px 5px rgba(79, 44, 26, 0.08);
+    }
+
+    .nye-unit:nth-of-type(1) { transform: rotate(-1.4deg); }
+    .nye-unit:nth-of-type(2) { transform: rotate(0.9deg); }
+    .nye-unit:nth-of-type(3) { transform: rotate(-1deg); }
+    .nye-unit:nth-of-type(4) { transform: rotate(1.1deg); }
+
+    .nye-unit:nth-of-type(2)::before {
+      background: rgba(143, 173, 138, 0.62);
+      transform: translateX(-50%) rotate(2.5deg);
+    }
+
+    .nye-unit:nth-of-type(3)::before {
+      background: rgba(246, 220, 155, 0.78);
+      transform: translateX(-50%) rotate(-2deg);
+    }
+
+    .nye-unit[hidden] {
+      display: none !important;
+    }
+
+    .nye-digits {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 8.2vw, 3.4rem);
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      transition: transform 0.24s var(--ease-pop), color 0.3s ease;
+    }
+
+    .nye-digits.nye-tick {
+      transform: translateY(-2px) scale(1.05);
+      color: var(--coral);
+    }
+
+    .nye-label {
+      margin-top: 8px;
+      font-family: var(--font-hand);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .nye-sep {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 4.8vw, 2.3rem);
+      font-weight: 600;
+      color: rgba(207, 95, 84, 0.55);
+      padding-bottom: 10px;
+      line-height: 1;
+    }
+
+    .nye-sep[hidden] {
+      display: none !important;
+    }
+
+    #nye-gate.nye-final-ten .nye-unit-sec {
+      border-color: rgba(207, 95, 84, 0.45);
+      background: #fff8f2;
+    }
+
+    #nye-gate.nye-final-ten .nye-unit-sec .nye-digits {
+      color: var(--coral);
+    }
+
+    .nye-gate-hint {
+      min-height: 1.6em;
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--coral-deep);
+      margin-bottom: 20px;
+      transition: opacity 0.35s ease, transform 0.3s var(--ease-pop);
+    }
+
+    .nye-gate-hint.nye-nudge {
+      transform: scale(1.04) rotate(-0.5deg);
+    }
+
+    .nye-gate-stamp {
+      display: inline-block;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1.5px dashed rgba(154, 118, 96, 0.4);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      background: rgba(255, 253, 249, 0.65);
+    }
+
+    .nye-celebration {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 0 22px;
+      animation: nyeGiftPop 0.7s var(--ease-pop) both;
+    }
+
+    .nye-celebration-year {
+      font-family: var(--font-display);
+      font-size: clamp(3.6rem, 14vw, 5.4rem);
+      font-weight: 700;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+      color: var(--coral);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nye-celebration-msg {
+      font-family: var(--font-hand);
+      font-size: clamp(1.55rem, 5vw, 2.1rem);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    #nye-gate.nye-unlocked .nye-timer,
+    #nye-gate.nye-unlocked .nye-gate-hint,
+    #nye-gate.nye-unlocked .nye-gate-sub {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    #nye-gate.nye-unlocked .nye-celebration {
+      display: flex;
+    }
+
+    @keyframes nyeBowBounce {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.08) rotate(-3deg); }
+    }
+
+    @keyframes nyeGiftPop {
+      0% { opacity: 0; transform: translateY(16px) scale(0.88); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
   </style>
+  <script>
+    (function () {
+      var target = Date.parse('2027-01-01T00:00:00+05:30');
+      window.__nyeGateTarget = target;
+      window.__nyeGateLocked = Date.now() < target;
+      if (window.__nyeGateLocked) {
+        document.documentElement.classList.add('nye-gate-locked');
+      }
+    })();
+  </script>
 </head>
 <body>
+  <div id="nye-gate" role="dialog" aria-modal="true" aria-labelledby="nye-gate-title">
+    <canvas id="nye-gate-canvas" aria-hidden="true"></canvas>
+    <div class="nye-gate-inner">
+      <svg class="nye-gate-bow" viewBox="0 0 120 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M58 34C40 44 14 42 12 24C10 8 34 6 58 26" fill="#cf5f54" stroke="#ab453b" stroke-width="2" />
+        <path d="M55 31C42 36 25 34 24 24C23 16 36 16 54 27" fill="#e48076" opacity="0.65" />
+        <path d="M62 34C80 44 106 42 108 24C110 8 86 6 62 26" fill="#cf5f54" stroke="#ab453b" stroke-width="2" />
+        <path d="M65 31C78 36 95 34 96 24C97 16 84 16 66 27" fill="#e48076" opacity="0.65" />
+        <path d="M54 34L42 48L51 44L59 38" fill="#ab453b" />
+        <path d="M66 34L78 48L69 44L61 38" fill="#ab453b" />
+        <circle cx="60" cy="30" r="8" fill="#e5a445" stroke="#ab453b" stroke-width="2" />
+      </svg>
+      <p class="nye-gate-kicker" id="nye-gate-kicker">oye shrawani, pehle se cheating nahi!</p>
+      <h2 class="nye-gate-title" id="nye-gate-title">Gift 12 baje khulega,<br /><em id="nye-gate-name">Shrawani</em></h2>
+      <p class="nye-gate-sub">Jese hi 12:00 bajenge aur 2027 shuru hoga, tera scrapbook &amp; gift box apne aap khul jayega.</p>
+
+      <div class="nye-timer" id="nye-timer" aria-live="off" aria-label="Countdown to midnight 1 January 2027 IST">
+        <div class="nye-unit" id="nye-unit-days" hidden>
+          <span class="nye-digits" id="nye-days">00</span>
+          <span class="nye-label">days</span>
+        </div>
+        <span class="nye-sep" id="nye-sep-days" aria-hidden="true" hidden>:</span>
+        <div class="nye-unit">
+          <span class="nye-digits" id="nye-hours">00</span>
+          <span class="nye-label">hrs</span>
+        </div>
+        <span class="nye-sep" aria-hidden="true">:</span>
+        <div class="nye-unit">
+          <span class="nye-digits" id="nye-mins">00</span>
+          <span class="nye-label">min</span>
+        </div>
+        <span class="nye-sep" aria-hidden="true">:</span>
+        <div class="nye-unit nye-unit-sec">
+          <span class="nye-digits" id="nye-secs">00</span>
+          <span class="nye-label">sec</span>
+        </div>
+      </div>
+
+      <div class="nye-celebration" aria-live="polite">
+        <div class="nye-celebration-year">2027</div>
+        <div class="nye-celebration-msg" id="nye-celeb-msg">12 baj gaye! Ab gift khol, Shrawani</div>
+      </div>
+
+      <p class="nye-gate-hint" id="nye-gate-hint" aria-live="polite"></p>
+      <div class="nye-gate-stamp">1 Jan 2027 &bull; 12:00 AM IST &bull; From <span id="nye-gate-from">Samyak</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var gate = document.getElementById('nye-gate');
+      if (!gate) return;
+      if (!window.__nyeGateLocked) {
+        gate.remove();
+        return;
+      }
+
+      var target = window.__nyeGateTarget || Date.parse('2027-01-01T00:00:00+05:30');
+      var params = new URLSearchParams(window.location.search);
+      var name = (params.get('name') || 'Shrawani').trim().slice(0, 26) || 'Shrawani';
+      var from = (params.get('from') || 'Samyak').trim().slice(0, 26) || 'Samyak';
+
+      document.getElementById('nye-gate-kicker').textContent = 'oye ' + name.toLowerCase() + ', pehle se cheating nahi!';
+      document.getElementById('nye-gate-name').textContent = name;
+      document.getElementById('nye-gate-from').textContent = from;
+      document.getElementById('nye-celeb-msg').textContent = '12 baj gaye! Ab gift khol, ' + name;
+
+      var lockedEls = [];
+      function setUnderlyingInert(isInert) {
+        if (!lockedEls.length) {
+          lockedEls = Array.prototype.slice.call(document.querySelectorAll('.top-bar, main'));
+        }
+        lockedEls.forEach(function (el) {
+          el.inert = isInert;
+          if (isInert) el.setAttribute('aria-hidden', 'true');
+          else el.removeAttribute('aria-hidden');
+        });
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          if (window.__nyeGateLocked) setUnderlyingInert(true);
+        });
+      } else {
+        setUnderlyingInert(true);
+      }
+
+      var unitDays = document.getElementById('nye-unit-days');
+      var sepDays = document.getElementById('nye-sep-days');
+      var elDays = document.getElementById('nye-days');
+      var elHours = document.getElementById('nye-hours');
+      var elMins = document.getElementById('nye-mins');
+      var elSecs = document.getElementById('nye-secs');
+      var elHint = document.getElementById('nye-gate-hint');
+      var elTitle = document.getElementById('nye-gate-title');
+
+      var quips = [
+        'Nakhre band kar, abhi 12 nahi baje!',
+        'Cheating allowed nahi hai chhoti!',
+        '12:00 AM pe hi gift box khulega!'
+      ];
+      var quipIdx = 0;
+      var hintResetTimer = null;
+      var timerHandle = null;
+      var unlocked = false;
+      var lastSec = -1;
+
+      function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+      // Cozy floating paper motes + playful confetti pops
+      var canvas = document.getElementById('nye-gate-canvas');
+      var ctx = canvas.getContext('2d');
+      var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var W = 0, H = 0, DPR = 1, rafId = 0;
+      var motes = [];
+      var confetti = [];
+      var palette = ['#cf5f54', '#e5a445', '#f2be98', '#6f8c6c', '#f6dc9b'];
+
+      function resizeGateCanvas() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = W * DPR;
+        canvas.height = H * DPR;
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        motes = Array.from({ length: Math.min(26, Math.floor(W / 38) + 10) }, function () {
+          return {
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: 2.5 + Math.random() * 4.5,
+            dy: -0.1 - Math.random() * 0.16,
+            dx: (Math.random() - 0.5) * 0.16,
+            alpha: 0.18 + Math.random() * 0.25,
+            color: palette[Math.floor(Math.random() * palette.length)]
+          };
+        });
+      }
+
+      function popConfetti(x, y, count) {
+        if (reducedMotion) return;
+        for (var i = 0; i < count; i++) {
+          var a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          var s = 1.6 + Math.random() * 4.6;
+          confetti.push({
+            x: x, y: y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s - 2,
+            w: 5 + Math.random() * 5,
+            h: 3 + Math.random() * 3.5,
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 0.25,
+            life: 1,
+            decay: 0.014 + Math.random() * 0.012,
+            color: palette[Math.floor(Math.random() * palette.length)]
+          });
+        }
+      }
+
+      function renderGate() {
+        ctx.clearRect(0, 0, W, H);
+        motes.forEach(function (m) {
+          if (!reducedMotion) {
+            m.x += m.dx;
+            m.y += m.dy;
+            if (m.y < -16) { m.y = H + 16; m.x = Math.random() * W; }
+            if (m.x < -16) m.x = W + 16;
+            if (m.x > W + 16) m.x = -16;
+          }
+          ctx.globalAlpha = m.alpha;
+          ctx.fillStyle = m.color;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        for (var i = confetti.length - 1; i >= 0; i--) {
+          var c = confetti[i];
+          c.x += c.vx;
+          c.y += c.vy;
+          c.vy += 0.14;
+          c.vx *= 0.98;
+          c.rot += c.vr;
+          c.life -= c.decay;
+          if (c.life <= 0) { confetti.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, c.life);
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+        if (!reducedMotion) rafId = requestAnimationFrame(renderGate);
+      }
+
+      resizeGateCanvas();
+      window.addEventListener('resize', resizeGateCanvas);
+      renderGate();
+
+      gate.addEventListener('pointerdown', function (e) {
+        if (unlocked) return;
+        popConfetti(e.clientX, e.clientY, 18);
+        if (Date.now() < target - 10000) {
+          elHint.textContent = quips[quipIdx % quips.length];
+          quipIdx++;
+          elHint.classList.remove('nye-nudge');
+          void elHint.offsetWidth;
+          elHint.classList.add('nye-nudge');
+          clearTimeout(hintResetTimer);
+          hintResetTimer = setTimeout(function () {
+            if (!unlocked && Date.now() < target - 10000) elHint.textContent = '';
+          }, 2600);
+        }
+      });
+
+      function finishUnlock() {
+        if (unlocked) return;
+        unlocked = true;
+        clearTimeout(timerHandle);
+        clearTimeout(hintResetTimer);
+        gate.classList.remove('nye-final-ten');
+        gate.classList.add('nye-unlocked');
+        document.getElementById('nye-gate-kicker').textContent = 'finally midnight!';
+        elTitle.textContent = 'Happy New Year';
+        popConfetti(W * 0.5, H * 0.44, 54);
+        setTimeout(function () { popConfetti(W * 0.26, H * 0.36, 32); }, 200);
+        setTimeout(function () { popConfetti(W * 0.74, H * 0.36, 32); }, 380);
+
+        setTimeout(function () {
+          window.__nyeGateLocked = false;
+          setUnderlyingInert(false);
+          document.documentElement.classList.remove('nye-gate-locked');
+          gate.classList.add('nye-gate-leaving');
+          window.dispatchEvent(new Event('resize'));
+          if (typeof window.__nyeOnUnlock === 'function') {
+            window.__nyeOnUnlock();
+          }
+          setTimeout(function () {
+            cancelAnimationFrame(rafId);
+            window.removeEventListener('resize', resizeGateCanvas);
+            document.removeEventListener('visibilitychange', onVisChange);
+            if (gate.parentNode) gate.parentNode.removeChild(gate);
+          }, 920);
+        }, 1600);
+      }
+
+      function tick() {
+        if (unlocked) return;
+        var rem = target - Date.now();
+        if (rem <= 0) {
+          elDays.textContent = '00';
+          elHours.textContent = '00';
+          elMins.textContent = '00';
+          elSecs.textContent = '00';
+          finishUnlock();
+          return;
+        }
+        var totalSec = Math.ceil(rem / 1000);
+        var d = Math.floor(totalSec / 86400);
+        var h = Math.floor((totalSec % 86400) / 3600);
+        var m = Math.floor((totalSec % 3600) / 60);
+        var s = totalSec % 60;
+
+        if (d > 0) {
+          unitDays.hidden = false;
+          sepDays.hidden = false;
+          elDays.textContent = pad(d);
+        } else {
+          unitDays.hidden = true;
+          sepDays.hidden = true;
+        }
+        elHours.textContent = pad(h);
+        elMins.textContent = pad(m);
+        elSecs.textContent = pad(s);
+
+        if (s !== lastSec) {
+          lastSec = s;
+          elSecs.classList.remove('nye-tick');
+          void elSecs.offsetWidth;
+          elSecs.classList.add('nye-tick');
+          setTimeout(function () { elSecs.classList.remove('nye-tick'); }, 220);
+        }
+
+        if (rem <= 10000) {
+          gate.classList.add('nye-final-ten');
+          elHint.textContent = '10 se kam seconds bache hain — ready ho ja!';
+        }
+
+        var nextDelay = rem <= 1000 ? Math.max(20, rem) : ((rem % 1000) || 1000) + 12;
+        timerHandle = setTimeout(tick, Math.min(1020, nextDelay));
+      }
+
+      function onVisChange() {
+        if (!document.hidden && !unlocked) {
+          clearTimeout(timerHandle);
+          tick();
+        }
+      }
+      document.addEventListener('visibilitychange', onVisChange);
+      tick();
+    })();
+  </script>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
   <header class="top-bar" aria-label="Progress and audio controls">
@@ -2419,13 +3038,16 @@
 
       // Gentle auto-start on very first interaction anywhere (skip the sound button itself to prevent double-toggle)
       let firstGestureDone = false;
-      window.addEventListener('pointerdown', e => {
+      function onFirstGesture(e) {
+        if (window.__nyeGateLocked) return;
         if (e.target && e.target.closest && e.target.closest('#sound-toggle')) return;
         if (!firstGestureDone && !userMuted) {
           firstGestureDone = true;
           startMusic();
         }
-      }, { once: true });
+        window.removeEventListener('pointerdown', onFirstGesture);
+      }
+      window.addEventListener('pointerdown', onFirstGesture);
 
       // ---- Fullscreen FX Canvas (Warm Dust/Confetti in Light Mode + Phuljhadi Fireworks in Finale) ----
       const canvas = document.getElementById('fx-canvas');
