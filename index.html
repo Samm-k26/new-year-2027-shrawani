@@ -2022,7 +2022,7 @@
             <p>2027 ke liye teri taraf meri bas yehi dua hai: jo sapne tu apne dil mein rakhti hai, woh aahista-aahista sab poore hon. Tujhe acche dost milein, dimaag mein sukoon rahe, chehre par asli wali hasi rahe, aur koi bhi cheez tera confidence kam na kar paaye.</p>
             <p>Tu jaisi hai — thodi ziddi, thodi shaitaan, aur dil ki ekdam saaf — bilkul waisi hi rehna. Aur yaad rakhna, kitne bhi saal badal jaayein, tera bada bhai hamesha ek message door hai. Koi pressure nahi, koi judge karna nahi — bas tera apna backup team.</p>
             <div class="letter-ps">
-              <strong>P.S.</strong> 2027 mein meri hoodie, charger aur last piece of chocolate churana thoda kam kar dena… ya chal, chhod, rakh le. New Year gift samajh ke!
+              <strong>P.S.</strong> 2027 mein bhi itni hi shaitaan aur khush rehna — aur haan, treat coupon aage hi hai, claim karna mat bhoolna!
             </div>
             <div class="letter-sign">
               <span>Hamesha tera bada bhai,</span>
@@ -2174,7 +2174,7 @@
                 <button type="button" class="chip" data-chip="Thank you bhaiya! Happy New Year 2027">Thank you bhaiya</button>
                 <button type="button" class="chip" data-chip="Coupon screenshot le liya, treat pakki rahi!">Treat pakki rahi!</button>
                 <button type="button" class="chip" data-chip="Aree yaar rula diya tumne! Love you bhai">Rula diya yaar</button>
-                <button type="button" class="chip" data-chip="Happy New Year! Par hoodie toh nahi dungi">Hoodie nahi dungi</button>
+                <button type="button" class="chip" data-chip="Happy New Year bhaiya! 2027 mein bhi backup ready rakhna">Backup ready rakhna</button>
               </div>
               <textarea id="reply-text" class="reply-input" placeholder="Yahan kuch bhi likh — pyaar, roast, ya apna treat order..."></textarea>
               <div class="finale-actions-row">
@@ -2338,65 +2338,67 @@
         }
       }
 
-      // Check optional music.mp3 cleanly once
-      function probeMp3() {
-        return new Promise(resolve => {
-          const a = new Audio();
-          a.preload = 'auto';
-          a.loop = true;
-          a.volume = 0;
-          let settled = false;
-          const done = ok => {
-            if (settled) return;
-            settled = true;
-            resolve(ok ? a : null);
-          };
-          a.addEventListener('canplaythrough', () => done(true), { once: true });
-          a.addEventListener('error', () => done(false), { once: true });
-          a.src = musicUrl;
-          setTimeout(() => done(false), 1800);
-        });
+      // Pre-initialize music.mp3 synchronously so mobile browsers keep the user-gesture token on first tap
+      let mp3Failed = false;
+      let fadeTimer = null;
+      mp3Audio = new Audio(musicUrl);
+      mp3Audio.preload = 'auto';
+      mp3Audio.loop = true;
+      mp3Audio.volume = 0;
+      musicMode = 'mp3';
+      mp3Audio.addEventListener('error', () => {
+        mp3Failed = true;
+        musicMode = 'synth';
+        if (isPlaying) {
+          startSynthLoop();
+        }
+      });
+
+      function fadeInMp3() {
+        clearInterval(fadeTimer);
+        let v = mp3Audio.volume;
+        fadeTimer = setInterval(() => {
+          if (!isPlaying || musicMode !== 'mp3' || v >= 0.52) {
+            clearInterval(fadeTimer);
+            return;
+          }
+          v = Math.min(0.52, v + 0.04);
+          mp3Audio.volume = v;
+        }, 85);
       }
 
-      let mp3Probed = false;
-      async function startMusic() {
+      function startMusic() {
         if (userMuted) return;
-        if (!mp3Probed) {
-          mp3Probed = true;
-          const loaded = await probeMp3();
-          if (loaded) {
-            mp3Audio = loaded;
-            musicMode = 'mp3';
-          } else {
-            musicMode = 'synth';
-          }
-        }
-        if (musicMode === 'mp3' && mp3Audio) {
+        if (!mp3Failed && mp3Audio) {
+          musicMode = 'mp3';
           stopSynthLoop();
           if (musicStart > 0 && mp3Audio.currentTime < 0.5) {
             try { mp3Audio.currentTime = musicStart; } catch (_) {}
           }
-          try {
-            await mp3Audio.play();
+          const p = mp3Audio.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              if (userMuted) { mp3Audio.pause(); return; }
+              isPlaying = true;
+              updateSoundUI();
+              fadeInMp3();
+            }).catch(() => {
+              if (!userMuted && mp3Failed) startSynthLoop();
+            });
+          } else {
             isPlaying = true;
             updateSoundUI();
-            let v = mp3Audio.volume;
-            const fade = setInterval(() => {
-              if (!isPlaying || v >= 0.42) { clearInterval(fade); return; }
-              v = Math.min(0.42, v + 0.04);
-              mp3Audio.volume = v;
-            }, 90);
-            return;
-          } catch (_) {
-            // Fall back to synth gracefully if blocked
-            musicMode = 'synth';
+            fadeInMp3();
           }
+          return;
         }
+        musicMode = 'synth';
         startSynthLoop();
       }
 
       function pauseMusic() {
         isPlaying = false;
+        clearInterval(fadeTimer);
         stopSynthLoop();
         if (mp3Audio) {
           try { mp3Audio.pause(); } catch (_) {}
@@ -2405,6 +2407,7 @@
       }
 
       soundBtn.addEventListener('click', () => {
+        firstGestureDone = true;
         if (isPlaying) {
           userMuted = true;
           pauseMusic();
@@ -2414,9 +2417,10 @@
         }
       });
 
-      // Gentle auto-start on very first interaction anywhere
+      // Gentle auto-start on very first interaction anywhere (skip the sound button itself to prevent double-toggle)
       let firstGestureDone = false;
-      window.addEventListener('pointerdown', () => {
+      window.addEventListener('pointerdown', e => {
+        if (e.target && e.target.closest && e.target.closest('#sound-toggle')) return;
         if (!firstGestureDone && !userMuted) {
           firstGestureDone = true;
           startMusic();

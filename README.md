@@ -11,10 +11,10 @@ A cozy, daylight-first, mobile-friendly interactive New Year 2027 wish website m
 6. **Quick Sibling Quiz** — 3 lighthearted questions with playful Hinglish reactions and a **Best Chhoti Behen Certificate (100/100)**.
 7. **Phuljhadi Finale & Keepsake Card** — Smooth shift to warm twilight dusk, 3-2-1 countdown into interactive tap-anywhere Phuljhadi sparklers, downloadable **`1080×1350` PNG keepsake card**, and quick reply sender.
 
-## Adding Your Own Song (`music.mp3`)
-Put an MP3 file named **`music.mp3`** next to `index.html`:
-- If `music.mp3` exists → plays on loop with fade-in and top-right mute toggle.
-- If missing → automatically falls back to a cheerful built-in Web Audio ukulele/music-box melody.
+## Background Song (`music.mp3`)
+Includes **`music.mp3`** (**Tenu Sang Rakhna**) right next to `index.html`:
+- Plays on loop with smooth fade-in on first tap and top-right mute toggle.
+- Replace `music.mp3` anytime to switch songs, or remove it to fall back to the built-in Web Audio ukulele/music-box melody.
 
 ## Optional URL Parameters
 - `?wa=91XXXXXXXXXX` — routes Shrawani's reply straight to your WhatsApp chat without storing your number in the repo.
